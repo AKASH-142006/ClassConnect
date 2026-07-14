@@ -1,0 +1,189 @@
+/* Page */
+
+.submit-container {
+  max-width: 950px;
+  margin: 40px auto;
+  padding: 20px;
+}
+
+.submit-title {
+  color: #2563eb;
+  margin-bottom: 30px;
+  font-size: 32px;
+  font-weight: bold;
+}
+
+/* Assignment Card */
+
+.assignment-box {
+  background: white;
+  border-radius: 15px;
+  padding: 25px;
+  margin-bottom: 30px;
+  box-shadow: 0 8px 20px rgba(0,0,0,.08);
+  border-left: 6px solid #2563eb;
+}
+
+.assignment-box h2{
+  color:#1e3a8a;
+  margin-bottom:10px;
+}
+
+.assignment-box p{
+  color:#555;
+  line-height:1.6;
+}
+
+.assignment-link{
+  display:inline-block;
+  margin-top:15px;
+  text-decoration:none;
+  color:#2563eb;
+  font-weight:600;
+}
+
+.assignment-link:hover{
+  text-decoration:underline;
+}
+
+/* Form */
+
+.submit-form{
+  margin-top:25px;
+}
+
+.submit-input{
+  width:100%;
+  padding:12px 15px;
+  border:1px solid #ddd;
+  border-radius:8px;
+  font-size:16px;
+  outline:none;
+  transition:.3s;
+}
+
+.submit-input:focus{
+  border-color:#2563eb;
+  box-shadow:0 0 5px rgba(37,99,235,.3);
+}
+
+/* Submit Button */
+
+.submit-btn{
+  margin-top:18px;
+  background:#16a34a;
+  color:white;
+  border:none;
+  padding:12px 22px;
+  border-radius:8px;
+  cursor:pointer;
+  font-size:16px;
+  font-weight:600;
+  transition:.3s;
+}
+
+.submit-btn:hover{
+  background:#15803d;
+}
+
+/* Submitted Card */
+
+.submitted-card{
+  margin-top:20px;
+  background:#dcfce7;
+  border:2px solid #22c55e;
+  border-radius:12px;
+  padding:20px;
+}
+
+.submitted-title{
+  color:#15803d;
+  font-size:22px;
+  font-weight:bold;
+  margin-bottom:12px;
+}
+
+.submitted-card p{
+  color:#14532d;
+  margin-bottom:10px;
+}
+
+.submitted-link{
+  display:inline-block;
+  margin-top:10px;
+  color:#166534;
+  font-weight:600;
+  text-decoration:none;
+}
+
+.submitted-link:hover{
+  text-decoration:underline;
+}
+
+/* Delete Button */
+
+.delete-submit-btn{
+  margin-top:18px;
+  background:#dc2626;
+  color:white;
+  border:none;
+  padding:10px 20px;
+  border-radius:8px;
+  cursor:pointer;
+  transition:.3s;
+}
+
+.delete-submit-btn:hover{
+  background:#b91c1c;
+}
+
+/* Back Button */
+
+.back-btn{
+  background:#2563eb;
+  color:white;
+  border:none;
+  padding:10px 18px;
+  border-radius:8px;
+  cursor:pointer;
+  margin-bottom:25px;
+}
+
+.back-btn:hover{
+  background:#1d4ed8;
+}
+
+/* Responsive */
+
+@media(max-width:768px){
+
+.submit-container{
+padding:15px;
+}
+
+.assignment-box{
+padding:18px;
+}
+
+.submit-title{
+font-size:26px;
+}
+
+}
+.delete-btn-container{
+    display:flex;
+    justify-content:flex-end;
+    margin-top:20px;
+}
+
+.delete-submit-btn{
+    background:#dc2626;
+    color:white;
+    border:none;
+    padding:10px 18px;
+    border-radius:8px;
+    cursor:pointer;
+    font-weight:600;
+    transition:.3s;
+}
+

@@ -1,0 +1,145 @@
+/* Page */
+
+.view-page {
+    min-height: 100vh;
+    background: #f4f7fb;
+    padding: 35px;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+/* =========================
+   Header
+========================= */
+
+.view-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    background: linear-gradient(135deg, #2563eb, #4f46e5);
+    padding: 22px 30px;
+    border-radius: 15px;
+    box-shadow: 0 8px 20px rgba(0,0,0,.15);
+}
+
+.view-header h1 {
+    color: white;
+    font-size: 30px;
+    font-weight: bold;
+    margin: 0;
+    letter-spacing: .5px;
+}
+
+/* =========================
+   Back Button
+========================= */
+
+.back-btn {
+    background: white;
+    color: #2563eb;
+    border: none;
+    padding: 10px 22px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: .3s;
+}
+
+.back-btn:hover {
+    background: #2563eb;
+    color: white;
+    transform: translateY(-2px);
+}
+
+.table-container {
+    background: white;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 8px 25px rgba(0,0,0,.08);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+thead {
+    background: #2563eb;
+    color: white;
+}
+
+th {
+    padding: 18px;
+    text-align: center;
+    font-size: 16px;
+}
+
+td {
+    padding: 18px;
+    text-align: center;
+    border-bottom: 1px solid #eee;
+}
+
+tbody tr:hover {
+    background: #f9fbff;
+}
+
+/* Student */
+
+.student-name {
+    font-weight: bold;
+    color: #111827;
+}
+
+/* Open File button */
+
+.open-btn {
+    display: inline-block;
+    background: #16a34a;
+    color: white;
+    text-decoration: none;
+    padding: 8px 16px;
+    border-radius: 8px;
+    transition: .3s;
+}
+
+.open-btn:hover {
+    background: #15803d;
+}
+
+/* Marks */
+
+.mark-input {
+    width: 70px;
+    padding: 8px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    text-align: center;
+}
+
+/* Save button */
+
+.save-btn {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 8px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.save-btn:hover {
+    background: #1d4ed8;
+}
+
+/* Empty */
+
+.empty-box {
+    background: white;
+    padding: 40px;
+    border-radius: 15px;
+    text-align: center;
+    box-shadow: 0 8px 20px rgba(0,0,0,.08);
+    color: gray;
+}

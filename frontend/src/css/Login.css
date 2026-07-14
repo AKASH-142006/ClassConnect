@@ -1,0 +1,91 @@
+/* Background */
+.login-page-wrapper {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #2563eb, #1e40af);
+}
+
+/* Center the login box */
+.login-container {
+    width: 400px;
+    background: white;
+    margin: 80px auto;
+    padding: 40px;
+    border-radius: 18px;
+    box-shadow: 0px 10px 30px rgba(0,0,0,0.25);
+    text-align: center;
+}
+
+/* Title */
+.login-container h2 {
+    margin-bottom: 30px;
+    color: #2563eb;
+    font-size: 32px;
+}
+
+/* Input */
+.login-input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #ccc;
+    border-radius: 10px;
+    font-size: 16px;
+    transition: 0.3s;
+    box-sizing: border-box;
+}
+
+.login-input:focus {
+    border-color: #2563eb;
+    outline: none;
+    box-shadow: 0px 0px 8px rgba(37,99,235,0.3);
+}
+
+/* Button */
+.login-btn {
+    width: 100%;
+    padding: 14px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.login-btn:hover {
+    background: #1d4ed8;
+    transform: translateY(-2px);
+}
+
+/* Register Text */
+.login-container p {
+    margin-top: 20px;
+    color: #555;
+}
+
+.login-container a {
+    color: #2563eb;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.login-container a:hover {
+    text-decoration: underline;
+}
+
+/* Mobile */
+@media (max-width: 500px) {
+    .login-container {
+        width: 90%;
+        padding: 25px;
+        margin-top: 40px;
+    }
+
+    .login-container h2 {
+        font-size: 26px;
+    }
+}
