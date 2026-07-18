@@ -18,8 +18,8 @@ function CRDashboard() {
     },
     {
       title: "📅 Attendance",
-      description: "Coming Soon",
-      path: "#",
+      description: "Manage class attendance.",
+      path: "/attendance",
       color: "#9333ea",
     },
   ];

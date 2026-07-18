@@ -46,7 +46,7 @@ function Chat() {
     if (!message.trim()) return;
 
     try {
-      await addDoc(
+      const docRef = await addDoc(
         collection(db, "chats", decodeURIComponent(subject), "messages"),
         {
           message: message.trim(),
@@ -62,14 +62,14 @@ function Chat() {
       toast.error("Message Failed");
     }
     await addNotification({
-  title: "New chat message",
-  message: `${title} has been uploaded.`,
-  sender: localStorage.getItem("name"),
-  role: localStorage.getItem("role"),
-  subject: decodeURIComponent(subject),
-  type: "assignment",
-  target: `/subject/${encodeURIComponent(subject)}`,
-});
+      title: "New chat message",
+      message: `${message.substring(0, 30)}...`,
+      sender: localStorage.getItem("name"),
+      senderId: localStorage.getItem("uid"),
+      senderRole: localStorage.getItem("role"),
+      subject: decodeURIComponent(subject),
+      targetRoles: ["Student", "CR", "Faculty"],
+    });
   };
 
   const handleDelete = async () => {

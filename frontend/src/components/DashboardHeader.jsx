@@ -13,18 +13,39 @@ function DashboardHeader() {
 
   const [notificationCount, setNotificationCount] = useState(0);
 
-  useEffect(() => {
-    const q = query(
-      collection(db, "notifications"),
-      where("read", "==", false)
-    );
+useEffect(() => {
+  const role = localStorage.getItem("role");
+  const uid = localStorage.getItem("uid");
 
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      setNotificationCount(snapshot.size);
-    });
+  // Fetch only notifications where user's role or uid is in targets array
+  const q = query(
+    collection(db, "notifications"),
+    where("targets", "array-contains-any", [role, uid])
+  );
 
-    return () => unsubscribe();
-  }, []);
+  const unsubscribe = onSnapshot(q, (snapshot) => {
+    const notifications = snapshot.docs
+      .map((doc) => ({
+        id: doc.id,
+        ...doc.data(),
+      }))
+      .filter((item) => {
+        // Don't show to the sender
+        if (item.senderId === uid) return false;
+
+        // Already read by this user
+        if (item.readBy && item.readBy.includes(uid)) return false;
+
+        return true;
+      });
+
+    setNotificationCount(notifications.length);
+  });
+
+  return () => unsubscribe();
+}, []);
+
+    
 
   const handleLogout = async () => {
     try {

@@ -79,8 +79,10 @@ const [link, setLink] = useState("");
     await addNotification({
       title: "New Assignment",
       message: `${title} has been uploaded.`,
-      sender: localStorage.getItem("name") || "Faculty",
-      role: localStorage.getItem("role"),
+      sender: localStorage.getItem("name"),
+      senderId: localStorage.getItem("uid"),
+      senderRole: "Faculty",
+      targetRoles: ["Student", "CR"],
       subject: decodeURIComponent(subject),
       assignmentId: assignmentRef.id,
     });
@@ -104,7 +106,22 @@ const [link, setLink] = useState("");
   const handleDelete = async () => {
     if (!deleteId) return;
     const deletePromise = async () => {
+      // Find the assignment title before deleting
+      const assignmentToDelete = assignments.find(a => a.id === deleteId);
+      const assignmentTitle = assignmentToDelete ? assignmentToDelete.title : "An assignment";
+      
       await deleteDoc(doc(db, "assignments", decodeURIComponent(subject), "assignments", deleteId));
+      
+      await addNotification({
+        title: "Assignment Deleted",
+        message: `${assignmentTitle} has been removed.`,
+        sender: localStorage.getItem("name"),
+        senderId: localStorage.getItem("uid"),
+        senderRole: localStorage.getItem("role"),
+        subject: decodeURIComponent(subject),
+        targetRoles: ["Student", "CR"],
+      });
+      
       fetchAssignments();
     };
     

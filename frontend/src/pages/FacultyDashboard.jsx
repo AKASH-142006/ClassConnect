@@ -41,6 +41,13 @@
         description: "Answer student doubts.",
         onClick: () => navigate("/faculty-subjects"),
       },
+      {
+        title: "Attendance",
+        icon: <Users size={28} />,
+        color: "#16a34a",
+        description: "Manage class attendance.",
+        onClick: () => navigate("/attendance"),
+      },
     ];
 
     const handleLogout = async () => {

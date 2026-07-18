@@ -60,12 +60,15 @@ role: localStorage.getItem("role"),
         uploadedAt: Timestamp.now(),
       });
       await addNotification({
-    title: "New Announcement",
-    message: announcement,
-    sender: localStorage.getItem("name"),
-    role: "CR",
-    subject: decodeURIComponent(subject),
-});
+        title: "New Announcement",
+        message: title,
+        sender: localStorage.getItem("name"),
+        senderId: localStorage.getItem("uid"),
+        senderRole: localStorage.getItem("role"),
+        subject: decodeURIComponent(subject),
+        targetRoles: ["Student", "CR"],
+        announcementId: announcementRef.id,
+      });
       setTitle("");
       setDescription("");
       setShowForm(false);
@@ -83,7 +86,21 @@ role: localStorage.getItem("role"),
   const handleDelete = async () => {
     if (!deleteId) return;
     const deletePromise = async () => {
+      const annToDelete = announcements.find(a => a.id === deleteId);
+      const annTitle = annToDelete ? annToDelete.title : "An announcement";
+      
       await deleteDoc(doc(db, "announcements", decodeURIComponent(subject), "announcements", deleteId));
+      
+      await addNotification({
+        title: "Announcement Deleted",
+        message: `${annTitle} has been removed.`,
+        sender: localStorage.getItem("name"),
+        senderId: localStorage.getItem("uid"),
+        senderRole: localStorage.getItem("role"),
+        subject: decodeURIComponent(subject),
+        targetRoles: ["Student", "CR"],
+      });
+      
       fetchAnnouncements();
     };
     

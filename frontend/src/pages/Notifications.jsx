@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from "react";
 import {
   collection,
-  getDocs,
   query,
   orderBy,
   doc,
   updateDoc,
+  where,
+  onSnapshot,
+  arrayUnion
 } from "firebase/firestore";
 import { useNavigate } from "react-router-dom";
 import { db } from "../firebase";
@@ -15,45 +17,53 @@ function Notifications() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    fetchNotifications();
-  }, []);
+    const role = localStorage.getItem("role");
+    const uid = localStorage.getItem("uid");
 
-  const fetchNotifications = async () => {
     const q = query(
       collection(db, "notifications"),
+      where("targets", "array-contains-any", [role, uid]),
       orderBy("createdAt", "desc")
     );
 
-    const snapshot = await getDocs(q);
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+      const data = snapshot.docs.map((docSnap) => ({
+        id: docSnap.id,
+        ...docSnap.data(),
+      }));
 
-    const data = snapshot.docs.map((docSnap) => ({
-      id: docSnap.id,
-      ...docSnap.data(),
-    }));
+      const filtered = data.filter((item) => {
+        if (item.senderId === uid) return false;
+        return true;
+      });
 
-    setNotifications(data);
+      setNotifications(filtered);
+    });
 
-    // Mark all notifications as read
-    for (const item of data) {
-      if (!item.read) {
-        await updateDoc(doc(db, "notifications", item.id), {
-          read: true,
-        });
-      }
-    }
-  };
+    return () => unsubscribe();
+  }, []);
 
-const openNotification = (item) => {
+const openNotification = async (item) => {
+  const uid = localStorage.getItem("uid");
+  
+  if (!item.readBy || !item.readBy.includes(uid)) {
+    await updateDoc(doc(db, "notifications", item.id), {
+      readBy: arrayUnion(uid),
+    });
+  }
 
   if (item.assignmentId) {
-    navigate(
-      `/submit-assignment/${encodeURIComponent(item.subject)}/${item.assignmentId}`
-    );
+    navigate(`/submit-assignment/${encodeURIComponent(item.subject)}/${item.assignmentId}`);
     return;
   }
 
   if (item.noteId) {
     navigate(`/faculty-notes/${encodeURIComponent(item.subject)}`);
+    return;
+  }
+  
+  if (item.studentNoteId) {
+    navigate(`/student-notes/${encodeURIComponent(item.subject)}`);
     return;
   }
 
@@ -62,7 +72,18 @@ const openNotification = (item) => {
     return;
   }
 
+  if (item.doubtId) {
+    navigate(`/doubts/${encodeURIComponent(item.subject)}`);
+    return;
+  }
+  
+  // Discussion chat redirect (if we pass subject)
+  if (item.subject) {
+     navigate(`/chat/${encodeURIComponent(item.subject)}`);
+  }
 };
+
+  const uid = localStorage.getItem("uid");
 
   return (
     <div style={{ padding: "30px" }}>
@@ -76,14 +97,14 @@ const openNotification = (item) => {
             key={item.id}
             onClick={() => openNotification(item)}
             style={{
-  border: "1px solid #ddd",
-  padding: "15px",
-  marginBottom: "15px",
-  borderRadius: "10px",
-  background: item.read ? "#fff" : "#eef6ff",
-  cursor: "pointer",
-  transition: "0.3s",
-}}
+              border: "1px solid #ddd",
+              padding: "15px",
+              marginBottom: "15px",
+              borderRadius: "10px",
+              background: item.readBy && item.readBy.includes(uid) ? "#fff" : "#eef6ff",
+              cursor: "pointer",
+              transition: "0.3s",
+            }}
           >
             <h3>{item.title}</h3>
 
@@ -94,8 +115,8 @@ const openNotification = (item) => {
             </p>
 
            <p>
-  <b>Posted By :</b> {item.sender || "Faculty"}
-</p>
+              <b>Posted By :</b> {item.sender || "Faculty"}
+           </p>
           </div>
         ))
       )}

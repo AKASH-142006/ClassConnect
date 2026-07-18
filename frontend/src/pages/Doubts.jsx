@@ -46,7 +46,7 @@ function Doubts() {
     if (!doubt.trim()) return;
 
     try {
-      await addDoc(
+      const docRef = await addDoc(
         collection(db, "doubts", decodeURIComponent(subject), "questions"),
         {
           doubt: doubt.trim(),
@@ -61,15 +61,17 @@ function Doubts() {
       console.error(error);
       toast.error("Failed to post doubt");
     }
+    const role = localStorage.getItem("role");
     await addNotification({
-  title: "New Doubt Posted",
-  message: `${title} has been uploaded.`,
-  sender: localStorage.getItem("name"),
-  role: localStorage.getItem("role"),
-  subject: decodeURIComponent(subject),
-  type: "assignment",
-  target: `/subject/${encodeURIComponent(subject)}`,
-});
+      title: role === "Student" || role === "CR" ? "New Doubt Posted" : "Faculty Reply to Doubt",
+      message: `${doubt.substring(0, 30)}...`,
+      sender: localStorage.getItem("name"),
+      senderId: localStorage.getItem("uid"),
+      senderRole: role,
+      subject: decodeURIComponent(subject),
+      targetRoles: role === "Faculty" ? ["Student", "CR"] : ["Faculty"],
+      doubtId: docRef.id,
+    });
   };
 
   const handleDelete = async () => {

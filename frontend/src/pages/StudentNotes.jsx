@@ -58,7 +58,7 @@ function StudentNotes() {
     }
 
     const uploadPromise = async () => {
-      await addDoc(
+      const docRef = await addDoc(
         collection(db, "studentNotes", decodeURIComponent(subject), "notes"),
         {
           title,
@@ -66,18 +66,19 @@ function StudentNotes() {
           uploadedBy: currentUserName || "Student",
           uploadedAt: Timestamp.now(),
         }
-        
       );
       
       await addNotification({
-  title: "Student Notes Uploaded",
-  message: `${title} has been uploaded.`,
-  sender: localStorage.getItem("name"),
-  role: localStorage.getItem("role"),
-  subject: decodeURIComponent(subject),
-  type: "assignment",
-  target: `/subject/${encodeURIComponent(subject)}`,
-});
+        title: "Student Notes Uploaded",
+        message: `${title} has been uploaded.`,
+        sender: localStorage.getItem("name"),
+        senderId: localStorage.getItem("uid"),
+        senderRole: localStorage.getItem("role"),
+        subject: decodeURIComponent(subject),
+        targetRoles: ["Faculty", "Student", "CR"],
+        studentNoteId: docRef.id,
+      });
+
       setTitle("");
       setLink("");
       setShowForm(false);
@@ -89,21 +90,28 @@ function StudentNotes() {
       success: "Note uploaded successfully!",
       error: "Failed to upload note.",
     });
-    await addNotification({
-  title: "Student Notes Uploaded",
-  message: `${localStorage.getItem("name")} uploaded student notes.`,
-  sender: localStorage.getItem("name"),
-  role: localStorage.getItem("role"),
-  subject: decodeURIComponent(subject),
-});
   };
 
   const handleDelete = async () => {
     if (!deleteId) return;
     const deletePromise = async () => {
+      const noteToDelete = notes.find(n => n.id === deleteId);
+      const noteTitle = noteToDelete ? noteToDelete.title : "A note";
+      
       await deleteDoc(
         doc(db, "studentNotes", decodeURIComponent(subject), "notes", deleteId)
       );
+      
+      await addNotification({
+        title: "Notes Deleted",
+        message: `${noteTitle} has been removed.`,
+        sender: localStorage.getItem("name"),
+        senderId: localStorage.getItem("uid"),
+        senderRole: localStorage.getItem("role"),
+        subject: decodeURIComponent(subject),
+        targetRoles: ["Faculty", "Student", "CR"],
+      });
+      
       fetchNotes();
     };
 

@@ -28,6 +28,7 @@ function Login() {
         const userData = userDoc.data();
 
         // Save user info locally
+        localStorage.setItem("uid", user.uid); // ✅ Added
         localStorage.setItem("role", userData.role);
         localStorage.setItem("name", userData.name);
         localStorage.setItem("department", userData.department);
@@ -38,6 +39,7 @@ function Login() {
           user.email?.split("@")[0].toLowerCase() || "";
 
         localStorage.setItem("facultyId", facultyId);
+
         navigate("/dashboard");
       } else {
         alert("User data not found.");
@@ -49,45 +51,47 @@ function Login() {
 
   return (
     <div className="login-page-wrapper">
-     <div className="login-container">
-  <h2>Welcome Back 👋</h2>
+      <div className="login-container">
+        <h2>Welcome Back 👋</h2>
 
-  <form
-    onSubmit={(e) => {
-      e.preventDefault();
-      handleLogin();
-    }}
-  >
-    <input
-      className="login-input"
-      type="email"
-      placeholder="Enter your email"
-      value={email}
-      onChange={(e) => setEmail(e.target.value)}
-    />
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            handleLogin();
+          }}
+        >
+          <input
+            className="login-input"
+            type="email"
+            placeholder="Enter your email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
 
-    <br /><br />
+          <br />
+          <br />
 
-    <input
-      className="login-input"
-      type="password"
-      placeholder="Enter your password"
-      value={password}
-      onChange={(e) => setPassword(e.target.value)}
-    />
+          <input
+            className="login-input"
+            type="password"
+            placeholder="Enter your password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
 
-    <br /><br />
+          <br />
+          <br />
 
-    <button className="login-btn" type="submit">
-      Login
-    </button>
-  </form>
+          <button className="login-btn" type="submit">
+            Login
+          </button>
+        </form>
 
-  <p>
-    Don't have an account?{" "}
-    <Link to="/register">Register</Link>
-  </p>
-</div>
+        <p>
+          Don't have an account?{" "}
+          <Link to="/register">Register</Link>
+        </p>
+      </div>
     </div>
   );
 }

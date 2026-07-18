@@ -61,50 +61,77 @@ function FacultyNotes() {
     fetchNotes();
   }, [subject]);
 
-  const handleUpload = async (e) => {
-    e.preventDefault();
-    if (!title || !link) {
-      toast.error("Please fill all fields");
-      return;
-    }
+ const handleUpload = async (e) => {
+  e.preventDefault();
 
-    const uploadPromise = async () => {
-      await addDoc(
-        collection(db, "facultyNotes", decodeURIComponent(subject), "notes"),
-        {
-          title,
-          link,
-          uploadedBy: localStorage.getItem("name") || "Faculty",
-          uploadedAt: Timestamp.now(),
-        }
-      );
-      await addNotification({
-  title: "Faculty Notes Uploaded",
-  message: `${title} has been uploaded.`,
-  sender: localStorage.getItem("name"),
-  role: localStorage.getItem("role"),
-  subject: decodeURIComponent(subject),
-});
-      setTitle("");
-      setLink("");
-      setShowForm(false);
-      fetchNotes();
-    };
+  if (!title || !link) {
+    toast.error("Please fill all fields");
+    return;
+  }
 
-    toast.promise(uploadPromise(), {
-      loading: "Uploading note...",
-      success: "Note uploaded successfully!",
-      error: "Failed to upload note.",
+  const uploadPromise = async () => {
+
+    // Upload Note
+    const noteRef = await addDoc(
+  collection(
+    db,
+    "facultyNotes",
+    decodeURIComponent(subject),
+    "notes"
+  ),
+  {
+    title,
+    link,
+    uploadedBy: localStorage.getItem("name") || "Faculty",
+    uploadedAt: Timestamp.now(),
+  }
+);
+    // Create Notification
+    await addNotification({
+      title: "Faculty Notes Uploaded",
+      message: `${title} has been uploaded.`,
+      sender: localStorage.getItem("name"),
+      senderId: localStorage.getItem("uid"),
+      senderRole: localStorage.getItem("role"),
+      subject: decodeURIComponent(subject),
+      targetRoles: ["Student", "CR"],
+      noteId: noteRef.id,
     });
-    
+    setTitle("");
+    setLink("");
+    setShowForm(false);
+
+    fetchNotes();
   };
+
+  toast.promise(uploadPromise(), {
+    loading: "Uploading note...",
+    success: "Note uploaded successfully!",
+    error: "Failed to upload note.",
+  });
+};
 
   const handleDelete = async () => {
     if (!deleteId) return;
     const deletePromise = async () => {
+      // Find the note title before deleting
+      const noteToDelete = notes.find(n => n.id === deleteId);
+      const noteTitle = noteToDelete ? noteToDelete.title : "A note";
+      
       await deleteDoc(
         doc(db, "facultyNotes", decodeURIComponent(subject), "notes", deleteId)
       );
+      
+      await addNotification({
+        title: "Notes Deleted",
+        message: `${noteTitle} has been removed.`,
+        sender: localStorage.getItem("name"),
+        senderId: localStorage.getItem("uid"),
+        senderRole: localStorage.getItem("role"),
+        subject: decodeURIComponent(subject),
+        targetRoles: ["Student", "CR"],
+      });
+      
       fetchNotes();
     };
 

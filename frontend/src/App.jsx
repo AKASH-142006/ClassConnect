@@ -23,6 +23,7 @@ import ViewSubmissions from "./pages/ViewSubmissions";
 import Profile from "./pages/Profile";
 import Notifications from "./pages/Notifications";
 import Settings from "./pages/Settings";
+import Attendance from "./pages/Attendance";
 
 function App() {
   return (
@@ -76,6 +77,7 @@ function App() {
         <Route path="/profile" element={<Profile />} />
         <Route path="/notifications" element={<Notifications />} />
         <Route path="/settings" element={<Settings />} />
+        <Route path="/attendance" element={<Attendance />} />
       </Routes>
     </>
   );
