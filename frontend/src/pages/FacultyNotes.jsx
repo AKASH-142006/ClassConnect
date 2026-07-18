@@ -8,6 +8,7 @@ import LoadingSpinner from "../components/ui/LoadingSpinner";
 import ConfirmDialog from "../components/ui/ConfirmDialog";
 import "../css/FacultyAssignment.css";
 import "../css/Notes.css";
+import addNotification from "../utils/addNotification";
 
 function FacultyNotes() {
   const { subject } = useParams();
@@ -77,6 +78,13 @@ function FacultyNotes() {
           uploadedAt: Timestamp.now(),
         }
       );
+      await addNotification({
+  title: "Faculty Notes Uploaded",
+  message: `${title} has been uploaded.`,
+  sender: localStorage.getItem("name"),
+  role: localStorage.getItem("role"),
+  subject: decodeURIComponent(subject),
+});
       setTitle("");
       setLink("");
       setShowForm(false);
@@ -88,6 +96,7 @@ function FacultyNotes() {
       success: "Note uploaded successfully!",
       error: "Failed to upload note.",
     });
+    
   };
 
   const handleDelete = async () => {

@@ -61,6 +61,15 @@ function Chat() {
       console.error(error);
       toast.error("Message Failed");
     }
+    await addNotification({
+  title: "New chat message",
+  message: `${title} has been uploaded.`,
+  sender: localStorage.getItem("name"),
+  role: localStorage.getItem("role"),
+  subject: decodeURIComponent(subject),
+  type: "assignment",
+  target: `/subject/${encodeURIComponent(subject)}`,
+});
   };
 
   const handleDelete = async () => {

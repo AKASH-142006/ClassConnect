@@ -1,14 +1,30 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { auth } from "../firebase";
+import { auth, db } from "../firebase";
 import { signOut } from "firebase/auth";
 import { GraduationCap, LogOut } from "lucide-react";
+import { collection, query, where, onSnapshot } from "firebase/firestore";
 import toast from "react-hot-toast";
 
 function DashboardHeader() {
   const navigate = useNavigate();
 
-  const name = localStorage.getItem("name");
+  const name = localStorage.getItem("name") || "User";
+
+  const [notificationCount, setNotificationCount] = useState(0);
+
+  useEffect(() => {
+    const q = query(
+      collection(db, "notifications"),
+      where("read", "==", false)
+    );
+
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+      setNotificationCount(snapshot.size);
+    });
+
+    return () => unsubscribe();
+  }, []);
 
   const handleLogout = async () => {
     try {
@@ -23,8 +39,15 @@ function DashboardHeader() {
 
   return (
     <header className="dashboard-header">
+      {/* Left Side */}
       <div className="dashboard-header-left">
-        <h1>
+        <h1
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "10px",
+          }}
+        >
           <GraduationCap size={32} />
           ClassConnect
         </h1>
@@ -32,6 +55,7 @@ function DashboardHeader() {
         <p>Student Learning Portal</p>
       </div>
 
+      {/* Right Side */}
       <div
         style={{
           display: "flex",
@@ -40,25 +64,52 @@ function DashboardHeader() {
         }}
       >
         {/* Notification */}
-
-        <button
-          onClick={() => navigate("/notifications")}
+        <div
           style={{
-            width: "45px",
-            height: "45px",
-            borderRadius: "50%",
-            border: "none",
+            position: "relative",
             cursor: "pointer",
-            background: "#2563eb",
-            color: "white",
-            fontSize: "20px",
           }}
+          onClick={() => navigate("/notifications")}
         >
-          🔔
-        </button>
+          <button
+            style={{
+              width: "45px",
+              height: "45px",
+              borderRadius: "50%",
+              border: "none",
+              background: "#2563eb",
+              color: "white",
+              fontSize: "20px",
+              cursor: "pointer",
+            }}
+          >
+            🔔
+          </button>
+
+          {notificationCount > 0 && (
+            <span
+              style={{
+                position: "absolute",
+                top: "-5px",
+                right: "-5px",
+                background: "red",
+                color: "white",
+                width: "20px",
+                height: "20px",
+                borderRadius: "50%",
+                fontSize: "12px",
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center",
+                fontWeight: "bold",
+              }}
+            >
+              {notificationCount}
+            </span>
+          )}
+        </div>
 
         {/* Profile */}
-
         <button
           onClick={() => navigate("/profile")}
           style={{
@@ -66,18 +117,17 @@ function DashboardHeader() {
             height: "45px",
             borderRadius: "50%",
             border: "none",
-            cursor: "pointer",
             background: "#16a34a",
             color: "white",
             fontWeight: "bold",
             fontSize: "18px",
+            cursor: "pointer",
           }}
         >
-          {name ? name.charAt(0).toUpperCase() : "U"}
+          {name.charAt(0).toUpperCase()}
         </button>
 
         {/* Logout */}
-
         <button
           onClick={handleLogout}
           style={{

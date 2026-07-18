@@ -61,6 +61,15 @@ function Doubts() {
       console.error(error);
       toast.error("Failed to post doubt");
     }
+    await addNotification({
+  title: "New Doubt Posted",
+  message: `${title} has been uploaded.`,
+  sender: localStorage.getItem("name"),
+  role: localStorage.getItem("role"),
+  subject: decodeURIComponent(subject),
+  type: "assignment",
+  target: `/subject/${encodeURIComponent(subject)}`,
+});
   };
 
   const handleDelete = async () => {

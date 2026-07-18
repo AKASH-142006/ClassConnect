@@ -59,6 +59,13 @@ uploadedBy: localStorage.getItem("name"),
 role: localStorage.getItem("role"),
         uploadedAt: Timestamp.now(),
       });
+      await addNotification({
+    title: "New Announcement",
+    message: announcement,
+    sender: localStorage.getItem("name"),
+    role: "CR",
+    subject: decodeURIComponent(subject),
+});
       setTitle("");
       setDescription("");
       setShowForm(false);
@@ -70,6 +77,7 @@ role: localStorage.getItem("role"),
       success: "Announcement posted successfully!",
       error: "Failed to post announcement.",
     });
+    
   };
 
   const handleDelete = async () => {

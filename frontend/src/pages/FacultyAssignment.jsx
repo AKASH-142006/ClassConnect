@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { db } from "../firebase";
+import addNotification from "../utils/addNotification";
 import { collection, addDoc, Timestamp, getDocs, deleteDoc, doc } from "firebase/firestore";
 import toast from "react-hot-toast";
 import { ArrowLeft, BookOpen, Clock, ExternalLink, Plus, Search, Trash2, Calendar, FileText } from "lucide-react";
@@ -47,44 +48,58 @@ const [link, setLink] = useState("");
   const uploadedBy = localStorage.getItem("name") || "Faculty";
 
   const handleUpload = async (e) => {
-    e.preventDefault();
-    if (!title || !description || !dueDate || !link) {
-      toast.error("Please fill all fields");
-      return;
-    }
+  e.preventDefault();
 
-    const uploadPromise = async () => {
-      await addDoc(collection(db, "assignments", decodeURIComponent(subject), "assignments"), {
+  if (!title || !description || !dueDate || !link) {
+    toast.error("Please fill all fields");
+    return;
+  }
+
+  const uploadPromise = async () => {
+
+    // Create Assignment
+    const assignmentRef = await addDoc(
+      collection(
+        db,
+        "assignments",
+        decodeURIComponent(subject),
+        "assignments"
+      ),
+      {
         title,
         description,
         dueDate,
         link,
         uploadedBy: localStorage.getItem("name") || "Faculty",
         uploadedAt: Timestamp.now(),
-      });
-      await addDoc(collection(db, "notifications"), {
-  title: "New Assignment",
-  message: `${title} has been uploaded.`,
-  subject: decodeURIComponent(subject),
-  sender: localStorage.getItem("name"),
-  type: "assignment",
-  read: false,
-  time: Timestamp.now(),
-});
-      setTitle("");
-      setDescription("");
-      setDueDate("");
-      setLink("");
-      setShowForm(false);
-      fetchAssignments();
-    };
+      }
+    );
 
-    toast.promise(uploadPromise(), {
-      loading: "Creating assignment...",
-      success: "Assignment created successfully!",
-      error: "Failed to create assignment.",
+    // Create Notification
+    await addNotification({
+      title: "New Assignment",
+      message: `${title} has been uploaded.`,
+      sender: localStorage.getItem("name") || "Faculty",
+      role: localStorage.getItem("role"),
+      subject: decodeURIComponent(subject),
+      assignmentId: assignmentRef.id,
     });
+
+    setTitle("");
+    setDescription("");
+    setDueDate("");
+    setLink("");
+    setShowForm(false);
+
+    fetchAssignments();
   };
+
+  toast.promise(uploadPromise(), {
+    loading: "Creating assignment...",
+    success: "Assignment created successfully!",
+    error: "Failed to create assignment.",
+  });
+};
 
   const handleDelete = async () => {
     if (!deleteId) return;

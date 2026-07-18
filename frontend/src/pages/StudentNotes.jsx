@@ -8,6 +8,7 @@ import LoadingSpinner from "../components/ui/LoadingSpinner";
 import ConfirmDialog from "../components/ui/ConfirmDialog";
 import "../css/FacultyAssignment.css";
 import "../css/Notes.css";
+import addNotification from "../utils/addNotification";
 
 function StudentNotes() {
   const { subject } = useParams();
@@ -65,7 +66,18 @@ function StudentNotes() {
           uploadedBy: currentUserName || "Student",
           uploadedAt: Timestamp.now(),
         }
+        
       );
+      
+      await addNotification({
+  title: "Student Notes Uploaded",
+  message: `${title} has been uploaded.`,
+  sender: localStorage.getItem("name"),
+  role: localStorage.getItem("role"),
+  subject: decodeURIComponent(subject),
+  type: "assignment",
+  target: `/subject/${encodeURIComponent(subject)}`,
+});
       setTitle("");
       setLink("");
       setShowForm(false);
@@ -77,6 +89,13 @@ function StudentNotes() {
       success: "Note uploaded successfully!",
       error: "Failed to upload note.",
     });
+    await addNotification({
+  title: "Student Notes Uploaded",
+  message: `${localStorage.getItem("name")} uploaded student notes.`,
+  sender: localStorage.getItem("name"),
+  role: localStorage.getItem("role"),
+  subject: decodeURIComponent(subject),
+});
   };
 
   const handleDelete = async () => {
@@ -188,6 +207,7 @@ function StudentNotes() {
           ))}
         </div>
       )}
+
 
       {/* Upload Note Modal */}
       {showForm && (
