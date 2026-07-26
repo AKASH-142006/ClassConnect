@@ -21,20 +21,25 @@ function Login() {
 
       const user = userCredential.user;
 
-      // Get user data from Firestore
       const userDoc = await getDoc(doc(db, "users", user.uid));
 
       if (userDoc.exists()) {
         const userData = userDoc.data();
 
-        // Save user info locally
-        localStorage.setItem("uid", user.uid); // ✅ Added
+        // Save user information locally
+        localStorage.setItem("uid", user.uid);
         localStorage.setItem("role", userData.role);
-        localStorage.setItem("name", userData.name);
-        localStorage.setItem("department", userData.department);
-        localStorage.setItem("year", userData.year);
+        localStorage.setItem("name", userData.name || "");
+        localStorage.setItem("department", userData.department || "");
+        localStorage.setItem("year", userData.year || "");
 
-        // Save email username (before @)
+        // Save register number
+        localStorage.setItem(
+          "registerNo",
+          userData.registerNo || ""
+        );
+
+        // Save email username
         const facultyId =
           user.email?.split("@")[0].toLowerCase() || "";
 

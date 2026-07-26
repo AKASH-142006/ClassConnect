@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { auth, db } from "../firebase";
 import { signOut } from "firebase/auth";
-import { GraduationCap, LogOut } from "lucide-react";
+import { GraduationCap, LogOut, ClipboardList } from "lucide-react";
 import { collection, query, where, onSnapshot } from "firebase/firestore";
 import toast from "react-hot-toast";
 
@@ -10,11 +10,12 @@ function DashboardHeader() {
   const navigate = useNavigate();
 
   const name = localStorage.getItem("name") || "User";
+  const role = localStorage.getItem("role");
+  const isStudent = role !== "Faculty" && role !== "CR";
 
   const [notificationCount, setNotificationCount] = useState(0);
 
 useEffect(() => {
-  const role = localStorage.getItem("role");
   const uid = localStorage.getItem("uid");
 
   // Fetch only notifications where user's role or uid is in targets array
@@ -129,6 +130,28 @@ useEffect(() => {
             </span>
           )}
         </div>
+
+        {/* Attendance Button (Students Only) */}
+        {isStudent && (
+          <button
+            onClick={() => navigate("/student-attendance")}
+            title="My Attendance"
+            style={{
+              width: "45px",
+              height: "45px",
+              borderRadius: "50%",
+              border: "none",
+              background: "#8b5cf6", // Purple
+              color: "white",
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
+              cursor: "pointer",
+            }}
+          >
+            <ClipboardList size={22} />
+          </button>
+        )}
 
         {/* Profile */}
         <button

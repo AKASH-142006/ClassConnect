@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { FaBookOpen } from "react-icons/fa";
+import { facultySubjectsMap } from "../data/facultySubjects";
 
 function FacultySubjects() {
   const navigate = useNavigate();
@@ -7,41 +8,7 @@ function FacultySubjects() {
   const facultyName = localStorage.getItem("name") || "Faculty";
   const facultyId = localStorage.getItem("facultyId") || "";
 
-  // Map faculty name to subjects
-  const facultySubjects = {
-    venu: [
-      "Machine Learning",
-      "Machine Learning Lab",
-    ],
-
-    karthika: [
-      "Computer Networks",
-      "Computer Networks Lab",
-    ],
-
-    kannukkiniyal: [
-      "Theory of Computation",
-    ],
-
-    ramyas: [
-      "Agile Methodologies Lab",
-      "Placement Training",
-    ],
-
-    geetha: [
-      "UI-UX Lab",
-    ],
-
-    sureshkumar: [
-      "Professional Skills Training II",
-    ],
-
-    kaviya: [
-      "Fundamentals of Hindi",
-    ],
-  };
-
-  const subjects = facultySubjects[facultyId] || [];
+  const subjects = facultySubjectsMap[facultyId] || [];
 
   return (
     <div

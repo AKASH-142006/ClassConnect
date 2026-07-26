@@ -4,20 +4,9 @@ import { db } from "../firebase";
 import { doc, getDoc, setDoc } from "firebase/firestore";
 import toast from "react-hot-toast";
 import DashboardHeader from "../components/DashboardHeader";
+import { facultySubjectsMap } from "../data/facultySubjects";
+import { timetable } from "../data/timetable";
 import "../css/Attendance.css";
-
-const SUBJECTS = [
-  "Machine Learning",
-  "Machine Learning Lab",
-  "Theory of Computation",
-  "Computer Networks",
-  "Computer Networks Lab",
-  "Fundamentals of Hindi",
-  "Professional Skills Training II",
-  "Agile Methodologies",
-  "Agile Methodologies Lab",
-  "UI-UX Lab",
-];
 
 const generateRegisterNumbers = () => {
   const students = [];
@@ -35,9 +24,16 @@ const generateRegisterNumbers = () => {
 
 const DEFAULT_RECORDS = generateRegisterNumbers();
 
+function getDayOfWeek(dateString) {
+  const date = new Date(dateString);
+  const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  return days[date.getDay()];
+}
+
 function Attendance() {
   const navigate = useNavigate();
   const role = localStorage.getItem("role");
+  const facultyId = localStorage.getItem("facultyId") || "";
 
   // Redirect if unauthorized
   useEffect(() => {
@@ -46,25 +42,50 @@ function Attendance() {
     }
   }, [role, navigate]);
 
-  const [subject, setSubject] = useState(SUBJECTS[0]);
   const [date, setDate] = useState(new Date().toISOString().split("T")[0]);
+  const [availablePeriods, setAvailablePeriods] = useState([]);
+  const [selectedPeriodObj, setSelectedPeriodObj] = useState(null);
   const [records, setRecords] = useState(DEFAULT_RECORDS);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
 
+  // When Date changes, calculate available periods based on Timetable and Faculty
   useEffect(() => {
-    if (!subject || !date) return;
+    const dayName = getDayOfWeek(date);
+    const daySchedule = timetable[dayName] || [];
+    
+    let filteredPeriods = daySchedule;
+    if (role === "Faculty") {
+      const allowedSubjects = facultySubjectsMap[facultyId] || [];
+      filteredPeriods = daySchedule.filter(p => allowedSubjects.includes(p.subject));
+    }
+    
+    setAvailablePeriods(filteredPeriods);
+    if (filteredPeriods.length > 0) {
+      setSelectedPeriodObj(filteredPeriods[0]);
+    } else {
+      setSelectedPeriodObj(null);
+    }
+  }, [date, role, facultyId]);
+
+  useEffect(() => {
+    if (!date || !selectedPeriodObj) {
+      setRecords(DEFAULT_RECORDS.map(r => ({ ...r, isPresent: false })));
+      return;
+    }
     
     const fetchAttendance = async () => {
       setLoading(true);
       try {
-        const docId = `${subject}_${date}`;
+        const { subject, period } = selectedPeriodObj;
+        // Document ID is now based on period to prevent overlaps
+        const docId = `${subject}_${date}_Period${period}`;
         const docRef = doc(db, "attendance", docId);
         const docSnap = await getDoc(docRef);
 
         if (docSnap.exists()) {
           setRecords(docSnap.data().records);
-          toast.success("Loaded existing attendance record");
+          toast.success(`Loaded attendance for Period ${period}`);
         } else {
           // Reset to default (absent)
           setRecords(DEFAULT_RECORDS.map(r => ({ ...r, isPresent: false })));
@@ -77,7 +98,7 @@ function Attendance() {
     };
 
     fetchAttendance();
-  }, [subject, date]);
+  }, [date, selectedPeriodObj]);
 
   const handleToggle = (registerNo) => {
     setRecords(records.map(r => 
@@ -89,16 +110,27 @@ function Attendance() {
     setRecords(records.map(r => ({ ...r, isPresent })));
   };
 
+  const handlePeriodChange = (e) => {
+    const p = parseInt(e.target.value, 10);
+    const found = availablePeriods.find(x => x.period === p);
+    if (found) setSelectedPeriodObj(found);
+  };
+
   const handleSave = async () => {
+    if (!selectedPeriodObj) return;
     setSaving(true);
     try {
-      const docId = `${subject}_${date}`;
+      const { subject, period } = selectedPeriodObj;
+      const session = period <= 4 ? "Forenoon" : "Afternoon";
+      const docId = `${subject}_${date}_Period${period}`;
       const presentCount = records.filter(r => r.isPresent).length;
       const absentCount = records.length - presentCount;
       
       await setDoc(doc(db, "attendance", docId), {
         subject,
         date,
+        session,
+        period,
         records,
         total: records.length,
         present: presentCount,
@@ -123,31 +155,75 @@ function Attendance() {
       
       <div className="attendance-container">
         <h1 className="attendance-title">📋 Manage Attendance</h1>
+        <button
+          onClick={() => navigate("/edit-old-attendance")}
+          style={{
+            background: "none",
+            border: "1px solid #f59e0b",
+            color: "#f59e0b",
+            padding: "8px 16px",
+            borderRadius: "8px",
+            cursor: "pointer",
+            fontWeight: "600",
+            fontSize: "14px",
+            marginBottom: "20px",
+            transition: "all 0.2s"
+          }}
+          onMouseEnter={(e) => { e.target.style.background = "#f59e0b"; e.target.style.color = "white"; }}
+          onMouseLeave={(e) => { e.target.style.background = "none"; e.target.style.color = "#f59e0b"; }}
+        >
+          📝 Edit Old Attendance
+        </button>
 
         <div className="attendance-controls card">
           <div className="control-group">
-            <label>Subject</label>
-            <select 
-              value={subject} 
-              onChange={(e) => setSubject(e.target.value)}
-              className="attendance-select"
-            >
-              {SUBJECTS.map(sub => (
-                <option key={sub} value={sub}>{sub}</option>
-              ))}
-            </select>
-          </div>
-
-          <div className="control-group">
-            <label>Date</label>
+            <label>Date (Today)</label>
             <input 
               type="date" 
               value={date} 
-              onChange={(e) => setDate(e.target.value)}
+              readOnly
               className="attendance-input"
+              style={{ backgroundColor: "#f3f4f6", cursor: "not-allowed" }}
+              title="Date is locked to today. Modifying past attendance requires the Edit Old Attendance module."
             />
           </div>
+
+          <div className="control-group">
+            <label>Period</label>
+            {availablePeriods.length === 0 ? (
+              <select className="attendance-select" disabled>
+                <option>No classes scheduled</option>
+              </select>
+            ) : (
+              <select 
+                value={selectedPeriodObj ? selectedPeriodObj.period : ""} 
+                onChange={handlePeriodChange}
+                className="attendance-select"
+              >
+                {availablePeriods.map(p => (
+                  <option key={p.period} value={p.period}>
+                    Period {p.period} ({p.time}) - {p.subject}
+                  </option>
+                ))}
+              </select>
+            )}
+          </div>
         </div>
+
+        {selectedPeriodObj && (
+          <div className="summary-cards" style={{ marginTop: '20px' }}>
+            <div className="summary-card" style={{ background: '#e0f2fe' }}>
+              <h3>Subject</h3>
+              <p style={{ fontSize: '18px', color: '#0369a1' }}>{selectedPeriodObj.subject}</p>
+            </div>
+            <div className="summary-card" style={{ background: '#fce7f3' }}>
+              <h3>Session</h3>
+              <p style={{ fontSize: '18px', color: '#be185d' }}>
+                {selectedPeriodObj.period <= 4 ? "Morning (Forenoon)" : "Evening (Afternoon)"}
+              </p>
+            </div>
+          </div>
+        )}
 
         <div className="summary-cards">
           <div className="summary-card total">
@@ -199,7 +275,7 @@ function Attendance() {
           <button 
             onClick={handleSave} 
             className="btn-save-attendance"
-            disabled={saving || loading}
+            disabled={saving || loading || !selectedPeriodObj}
           >
             {saving ? "Saving..." : "Save Attendance"}
           </button>

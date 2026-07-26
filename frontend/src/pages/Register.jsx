@@ -12,6 +12,7 @@ function Register() {
   const [department, setDepartment] = useState("");
   const [year, setYear] = useState("");
   const [role, setRole] = useState("Student");
+  const [registerNo, setRegisterNo] = useState("");
 
   const handleRegister = async () => {
     try {
@@ -31,6 +32,7 @@ function Register() {
         department,
         year,
         role,
+        registerNo: (role === "Student" || role === "CR") ? registerNo : "",
         createdAt: new Date(),
       });
 
@@ -94,6 +96,17 @@ function Register() {
         </select>
 
         <br /><br />
+
+        {(role === "Student" || role === "CR") && (
+          <>
+            <input
+              className="register-input"
+              placeholder="Register Number (e.g. 24CSR001)"
+              onChange={(e) => setRegisterNo(e.target.value)}
+            />
+            <br /><br />
+          </>
+        )}
 
         <button className="register-btn" onClick={handleRegister}>
           Register

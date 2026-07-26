@@ -24,6 +24,8 @@ import Profile from "./pages/Profile";
 import Notifications from "./pages/Notifications";
 import Settings from "./pages/Settings";
 import Attendance from "./pages/Attendance";
+import StudentAttendance from "./pages/StudentAttendance";
+import EditOldAttendance from "./pages/EditOldAttendance";
 
 function App() {
   return (
@@ -78,6 +80,8 @@ function App() {
         <Route path="/notifications" element={<Notifications />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="/attendance" element={<Attendance />} />
+        <Route path="/student-attendance" element={<StudentAttendance />} />
+        <Route path="/edit-old-attendance" element={<EditOldAttendance />} />
       </Routes>
     </>
   );
